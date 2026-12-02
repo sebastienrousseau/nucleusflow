@@ -26,6 +26,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Promoted `missing_docs` to `deny` in `Cargo.toml`, extracted `src/server.rs` and `src/main_tests.rs` to bring CLI modules within complexity and file-length ceilings, and re-rendered `.github/demo.gif` via `vhs`.
 - Synchronised crate, manual, and distribution packaging versions to `0.0.13`.
 
+### Fixed
+
+- Fixed `ConfigBuilder` string override extraction (`apply_overrides`) so `toml::Value::String` paths containing Windows backslashes (`\`) are read directly rather than serialized as single-quoted TOML literals (`'...'`), and split `apply_config_value` below the complexity ceilings.
+- Passed `-c safe.directory` when reading git commit timestamps in `scripts/generate-sbom.py` so SBOM generation succeeds inside bind-mounted devcontainers.
+
 ## [0.0.12] - 2026-11-22
 
 ### Changed

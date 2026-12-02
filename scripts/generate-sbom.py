@@ -37,13 +37,14 @@ def iso_timestamp() -> str:
     """Return deterministic ISO-8601 timestamp from `SOURCE_DATE_EPOCH` or git."""
     epoch = os.environ.get("SOURCE_DATE_EPOCH")
     if not epoch:
-        epoch = subprocess.run(
-            ["git", "log", "-1", "--format=%ct"],
+        res = subprocess.run(
+            ["git", "-c", f"safe.directory={ROOT}", "log", "-1", "--format=%ct"],
             cwd=ROOT,
             capture_output=True,
             text=True,
-            check=True,
-        ).stdout.strip()
+            check=False,
+        )
+        epoch = res.stdout.strip() if res.returncode == 0 and res.stdout.strip() else "0"
     stamp = dt.datetime.fromtimestamp(int(epoch), tz=dt.timezone.utc)
     return stamp.strftime("%Y-%m-%dT%H:%M:%SZ")
 

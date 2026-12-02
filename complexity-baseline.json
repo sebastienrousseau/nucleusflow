@@ -7,7 +7,7 @@
     "sloc": 60.0
   },
   "files": {
-    "src/core/config.rs": 1909,
+    "src/core/config.rs": 1905,
     "src/generators/html.rs": 1192,
     "src/processors/markdown.rs": 760,
     "src/template.rs": 846
@@ -18,12 +18,6 @@
       "cyclomatic": 1.0,
       "halstead": 7.7,
       "sloc": 68.0
-    },
-    "src/core/config.rs::apply_config_value": {
-      "cognitive": 19.0,
-      "cyclomatic": 23.0,
-      "halstead": 21.1,
-      "sloc": 89.0
     },
     "src/core/config.rs::apply_content_value": {
       "cognitive": 3.0,

@@ -75,3 +75,28 @@ fn replay_html_corpus() {
         let _ = minified.generate(&input, &out, None);
     }
 }
+
+#[test]
+fn windows_backslash_override_preserves_unquoted_path() {
+    let base = PathBuf::from("target/test_cfg_win_backslash");
+    let content = base.join("content");
+    let templates = base.join("templates");
+    fs::create_dir_all(&content).expect("content dir");
+    fs::create_dir_all(&templates).expect("templates dir");
+
+    let cfg = ConfigBuilder::new()
+        .with_override("content_dir", content.to_str().expect("utf8"))
+        .with_override(
+            "template_dir",
+            templates.to_str().expect("utf8"),
+        )
+        .with_override("output_dir", r"target\win_out\public")
+        .build()
+        .expect("backslash override should build");
+    let out_str = cfg.read().output_dir.to_string_lossy().into_owned();
+    let _ = fs::remove_dir_all(&base);
+    assert!(
+        !out_str.starts_with('\''),
+        "TOML literal single quotes leaked into path: {out_str}"
+    );
+}
