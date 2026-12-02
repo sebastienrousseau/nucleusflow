@@ -3,7 +3,6 @@
 allow = [
     "MIT",
     "Apache-2.0",
-    "Unicode-DFS-2016",
     # The ICU4X crates (icu_*, zerovec, yoke, zerofrom, litemap,
     # tinystr, writeable, potential_utf, zerotrie) via textwrap and
     # minify-html's oxc JS minifier; unicode-ident via proc-macro2;
@@ -16,7 +15,6 @@ allow = [
     # and lightningcss via minify-html.
     "MPL-2.0",
     "BSD-2-Clause",
-    "ISC",
 ]
 
 [bans]
