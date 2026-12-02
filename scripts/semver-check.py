@@ -26,7 +26,11 @@ SKIP_FILES = {"src/main.rs", "src/cli_gen.rs", "src/server.rs", "src/main_tests.
 def git_out(*args: str) -> str:
     """Run git in ROOT and return stdout."""
     res = subprocess.run(
-        ["git", *args], cwd=ROOT, capture_output=True, text=True, check=False
+        ["git", "-c", f"safe.directory={ROOT}", *args],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
     )
     return res.stdout.strip() if res.returncode == 0 else ""
 

@@ -69,8 +69,8 @@ reproducible: ## Package crate twice into separate target directories and compar
 	@rm -rf target/repro-a target/repro-b
 	@cargo package --locked --no-verify --allow-dirty -q --target-dir target/repro-a
 	@cargo package --locked --no-verify --allow-dirty -q --target-dir target/repro-b
-	@shasum -a 256 target/repro-a/package/*.crate | awk '{print $$1}' > target/repro-a.sha256
-	@shasum -a 256 target/repro-b/package/*.crate | awk '{print $$1}' > target/repro-b.sha256
+	@$(PYTHON) -c 'import glob,hashlib; p=sorted(glob.glob("target/repro-a/package/*.crate"))[0]; print(hashlib.sha256(open(p,"rb").read()).hexdigest())' > target/repro-a.sha256
+	@$(PYTHON) -c 'import glob,hashlib; p=sorted(glob.glob("target/repro-b/package/*.crate"))[0]; print(hashlib.sha256(open(p,"rb").read()).hexdigest())' > target/repro-b.sha256
 	@diff -u target/repro-a.sha256 target/repro-b.sha256
 	@echo "ok: crate package archive is reproducible"
 
