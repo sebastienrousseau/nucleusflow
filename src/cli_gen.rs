@@ -3,6 +3,7 @@
 
 //! Build-time CLI manpage and shell completion generators derived from Clap.
 
+// REUSE-IgnoreStart
 use anyhow::{bail, Result};
 use clap::{Arg, Command};
 use std::fmt::Write as _;
@@ -310,3 +311,4 @@ fn render_powershell(cmd: &Command) -> String {
          }}\n"
     )
 }
+// REUSE-IgnoreEnd

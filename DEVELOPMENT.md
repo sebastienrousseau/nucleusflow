@@ -1,71 +1,53 @@
+<!-- SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau -->
 <!-- SPDX-License-Identifier: Apache-2.0 OR MIT -->
 
 # Developing NucleusFlow
 
-The single entry point for developers and contributors working on NucleusFlow. User-facing documentation lives in the [README](README.md) and [`docs/`](docs/); contribution guidelines live in [`CONTRIBUTING.md`](CONTRIBUTING.md). This file details the toolchain, tasks, and local reproduction of every CI gate.
+The single entry point for developers and contributors working on NucleusFlow. User-facing documentation lives in [`README.md`](README.md) and [`docs/`](docs/index.md); contribution rules live in [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`AGENTS.md`](AGENTS.md).
 
 ## Toolchain
 
 | Tool | Version | Purpose |
 | :--- | :--- | :--- |
-| Rust stable | `1.89.0` or later | MSRV, enforced by `rust-version` in `Cargo.toml` and CI |
-| Rust nightly | recent | Miri, cargo-fuzz, and code coverage (`cargo-llvm-cov`) |
-| cargo-deny | latest | License, ban, and advisory validation |
-| cargo-audit | latest | Known vulnerability scanning against RustSec DB |
-| clippy / rustfmt | component | Static analysis and formatting enforcement |
+| Rust stable | `1.89.0` or later | MSRV, enforced by `rust-version` in `Cargo.toml`, `build.rs`, and CI |
+| Python 3 | `3.11` or later | Standard-library verification scripts in `scripts/` |
+| `clippy` / `rustfmt` | rustup component | Static analysis (`-D warnings`) and formatting (`max_width = 72`) |
+| `cargo-deny` / `cargo-audit` | latest | License, ban, and RustSec advisory checks |
+| `rust-code-analysis-cli` | `0.0.25` (optional locally) | Per-function McCabe, cognitive, Halstead, and SLOC metrics |
 
 ```bash
 git clone https://github.com/sebastienrousseau/nucleusflow.git
 cd nucleusflow
-make # default gate: check, clippy, test
+make check
 ```
 
-## Task map
+## Task Map
 
 | Task | Command | Description |
 | :--- | :--- | :--- |
-| Single validation gate | `make` | Runs check, clippy, and test suite |
-| Full test suite | `make test` | Runs unit, integration, and property tests |
-| Linter | `make lint` | Runs `cargo clippy --all-targets -- -D warnings` |
-| Format check | `make fmt` | Runs `cargo fmt --check` |
-| Supply chain check | `make deny` | Runs `cargo deny check` |
-| Advisory audit | `make audit` | Runs `cargo audit` |
-| Documentation build | `make doc` | Builds rustdoc documentation with warnings denied |
-| Clean artifacts | `make clean` | Cleans cargo target directory |
+| Single validation gate | `make check` | Runs fmt, clippy, strict rustdoc, tests, fuzz corpus, powerset, complexity, dependency/lockfile, docs/links/REUSE, SBOM, and reproducible package checks |
+| Lint & static checks | `make lint` | Runs `rustfmt`, `clippy`, complexity ratchet, dependency gate, and `check-docs.py` |
+| Test suite | `make test` | Runs unit, integration, property, and doctest suites (`--locked --all-features`) |
+| Fuzz corpus replay | `make fuzz` | Replays `fuzz/corpus/` seeds and `proptest` suites |
+| Feature powerset | `make powerset` | Checks `--no-default-features`, individual features, and `--all-features` |
+| Rendered manual & API docs | `make docs` | Builds strict `rustdoc` and renders `docs/` via NucleusFlow into `target/doc/manual/` |
+| CycloneDX SBOM | `make sbom` | Generates deterministic `target/sbom/nucleusflow.cdx.json` |
+| Reproducible crate check | `make reproducible` | Packages crate twice in isolated checkouts and compares SHA-256 digests |
+| Unix install contract | `make -f GNUmakefile DESTDIR=/tmp/stage install` | Stages release binary, generated `.1` manpage, and completions |
 
-## Reproducing CI gates locally
+## Test Layout
 
-NucleusFlow enforces strict verification on every pull request targeting `main`:
+- `src/**` `#[cfg(test)]` & `src/main_tests.rs`: Unit tests co-located with library and CLI modules.
+- `tests/property_tests.rs`: Property-based state exploration and multi-threaded concurrency tests (`proptest`).
+- `tests/fuzz_corpus.rs` & `fuzz/corpus/`: Deterministic seed and regression corpus replay per push.
+- `benches/content_benchmark.rs`: Criterion micro-benchmarks kept compiling on every push (`cargo bench --no-run`).
+- `examples/basic.rs`: End-to-end library pipeline example executed in CI.
 
-1. **Format and lint**:
-   ```bash
-   cargo fmt --check
-   cargo clippy --all-targets -- -D warnings
-   ```
-2. **Test suite and property testing**:
-   ```bash
-   cargo test --all-features
-   ```
-3. **Supply chain and license audit**:
-   ```bash
-   cargo deny check
-   cargo audit
-   ```
-4. **Package build verification**:
-   ```bash
-   cargo package
-   ```
+## Release Model
 
-## Test layout
+Releases increment strictly by `+0.0.1` on a `feat/v<next-version>` branch (`AGENTS.md` section 3):
 
-- `src/**` `#[cfg(test)]`: Unit tests located next to source logic.
-- `tests/property_tests.rs`: Property-based state space exploration and in-memory concurrency testing powered by `proptest`.
-- `examples/`: Runnable examples demonstrating library integration.
-
-## Release model
-
-Releases increment strictly by `+0.0.1`. Work begins on a `feat/v<next-version>` branch. Before tagging:
-- Ensure zero open Dependabot alerts and zero open issues.
-- Verify `Cargo.toml`, `Cargo.lock`, `CHANGELOG.md`, `CITATION.cff`, and `README.md` versions agree.
-- Tag cryptographically with `git tag -s -a v<VERSION> -m "NucleusFlow <VERSION>"`.
-- GitHub release title must strictly be `NucleusFlow <VERSION>` (without leading `v`).
+1. Confirm zero open Dependabot alerts and zero open issues (`python3 scripts/release.py preflight v<VERSION> --remote`).
+2. Update version carriers (`Cargo.toml`, `Cargo.lock`, `CITATION.cff`, `README.md`, `CHANGELOG.md`, `pkg/*`, and `.github/releases/v<VERSION>.md`) and pass `make check`.
+3. Create a signed annotated tag on `main`: `git tag -s v<VERSION> -m "NucleusFlow v<VERSION>"`.
+4. Push the tag to trigger `.github/workflows/release.yml`, which builds static `musl`, macOS, and Windows archives, generates the CycloneDX SBOM, signs `SHA256SUMS` with Sigstore, attests SLSA v1.0 provenance, publishes the GitHub release titled `NucleusFlow <VERSION>`, and publishes to `crates.io` via OIDC trusted publishing.

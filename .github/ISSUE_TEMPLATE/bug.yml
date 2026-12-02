@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+name: Bug report
+description: NucleusFlow crashed, rejected valid input, or produced wrong output.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The command or API call you ran, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproducer
+    attributes:
+      label: Minimal reproducer
+      description: Minimal Markdown, template, configuration, or Rust snippet that triggers the bug.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Version and toolchain
+      description: Output of `nucleusflow --version`, `rustc --version`, and your operating system.
+    validations:
+      required: true

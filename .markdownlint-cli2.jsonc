@@ -1,0 +1,15 @@
+// SPDX-FileCopyrightText: 2026 Sebastien Rousseau
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+{
+  "config": {
+    "MD013": false,
+    "MD024": { "siblings_only": true },
+    "MD033": {
+      "allowed_elements": ["p", "img", "h1", "a", "br", "code", "details", "summary", "sub", "sup", "kbd"]
+    },
+    "MD036": false,
+    "MD041": false
+  },
+  "globs": ["**/*.md"],
+  "ignores": [".git/**", "target/**", "fuzz/corpus/**"]
+}

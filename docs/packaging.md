@@ -1,3 +1,6 @@
+<!-- SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau -->
+<!-- SPDX-License-Identifier: Apache-2.0 OR MIT -->
+
 # Packaging and Distribution Guide for Maintainers
 
 This document provides instructions for Linux, BSD, macOS, and container packagers distributing NucleusFlow.
