@@ -1,0 +1,6 @@
+../etc/passwd
+a/../../secret
+/etc/hosts
+content/../templates
+valid/nested/path
+./content/posts
