@@ -10,15 +10,15 @@ class Nucleusflow < Formula
 
   def install
     system "cargo", "install", *std_cargo_args(path: ".")
-    man1.install "share/man/man1/nucleusflow.1"
-    bash_completion.install "completions/bash/nucleusflow.bash" => "nucleusflow"
-    zsh_completion.install "completions/zsh/_nucleusflow"
-    fish_completion.install "completions/fish/nucleusflow.fish"
+    (man1/"nucleusflow.1").write Utils.safe_popen_read(bin/"nucleusflow", "--manpage")
+    (bash_completion/"nucleusflow").write Utils.safe_popen_read(bin/"nucleusflow", "--completions", "bash")
+    (zsh_completion/"_nucleusflow").write Utils.safe_popen_read(bin/"nucleusflow", "--completions", "zsh")
+    (fish_completion/"nucleusflow.fish").write Utils.safe_popen_read(bin/"nucleusflow", "--completions", "fish")
   end
 
   test do
     system "#{bin}/nucleusflow", "--version"
     system "#{bin}/nucleusflow", "new", "testsite"
-    assert_predicate testpath/"testsite/nucleusflow.toml", :exist?
+    assert_predicate testpath/"testsite/config/config.toml", :exist?
   end
 end

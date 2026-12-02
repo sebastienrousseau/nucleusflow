@@ -17,13 +17,13 @@ processing pipeline written in Rust with strict zero-unsafe code guarantees.
 %autosetup
 
 %build
-cargo build --release --bin %{name}
+cargo build --locked --release --bin %{name}
 
 %install
 make -f GNUmakefile PREFIX=%{_prefix} DESTDIR=%{buildroot} install
 
 %check
-cargo test
+cargo test --locked
 
 %files
 %license LICENSE-APACHE LICENSE-MIT

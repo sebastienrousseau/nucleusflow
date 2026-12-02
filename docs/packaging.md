@@ -24,10 +24,10 @@ make -f GNUmakefile PREFIX=/usr DESTDIR=/tmp/stage install
 | Source | Target Path | Description |
 | :--- | :--- | :--- |
 | `target/release/nucleusflow` | `$(PREFIX)/bin/nucleusflow` | Main executable binary (mode 0755) |
-| `share/man/man1/nucleusflow.1` | `$(PREFIX)/share/man/man1/nucleusflow.1` | Manual page (mode 0644) |
-| `completions/bash/nucleusflow.bash` | `$(PREFIX)/share/bash-completion/completions/nucleusflow` | Bash completion |
-| `completions/zsh/_nucleusflow` | `$(PREFIX)/share/zsh/site-functions/_nucleusflow` | Zsh completion |
-| `completions/fish/nucleusflow.fish` | `$(PREFIX)/share/fish/vendor_completions.d/nucleusflow.fish` | Fish completion |
+| `target/man/nucleusflow.1` | `$(PREFIX)/share/man/man1/nucleusflow.1` | Manual page generated via `--manpage` (mode 0644) |
+| `target/completions/nucleusflow.bash` | `$(PREFIX)/share/bash-completion/completions/nucleusflow` | Generated Bash completion |
+| `target/completions/_nucleusflow` | `$(PREFIX)/share/zsh/site-functions/_nucleusflow` | Generated Zsh completion |
+| `target/completions/nucleusflow.fish` | `$(PREFIX)/share/fish/vendor_completions.d/nucleusflow.fish` | Generated Fish completion |
 
 ## Offline / Vendored Builds
 
