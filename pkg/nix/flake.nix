@@ -14,7 +14,7 @@
       {
         packages.default = pkgs.rustPlatform.buildRustPackage {
           pname = "nucleusflow";
-          version = "0.0.12";
+          version = "0.0.13";
 
           src = ./../..;
 

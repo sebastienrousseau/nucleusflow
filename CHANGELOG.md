@@ -8,6 +8,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.13] - 2026-12-02
+
+### Added
+
+- Declared L3 standard compliance in `.compliance.yml` and satisfied all 24 portfolio compliance signals (`C1.L1` through `C8.L3`).
+- Added Clap-derived `--manpage` and `--completions` (`bash`, `zsh`, `fish`, `powershell`) CLI generators in `src/cli_gen.rs`, removing hand-written manual and completion copies.
+- Added `fuzz/corpus/` seed and regression inputs (`markdown`, `sanitize_path`, `html`) with deterministic per-push replay in `tests/fuzz_corpus.rs`, and enabled Criterion micro-benchmarks in `benches/content_benchmark.rs`.
+- Added zero-dependency Python verification and release tooling in `scripts/` (`check-docs.py`, `build-manual.py`, `check-complexity.py`, `dependency-gate.py`, `generate-sbom.py`, `semver-check.py`, `release.py`) plus `complexity-baseline.json` and `scripts/dependency-baseline.json`.
+- Added `REUSE.toml`, `LICENSES/`, `PR-TEMPLATE.md`, `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/`, `docs/DEPENDENCIES.md`, `docs/VERIFYING.md`, and `docs/index.md` (rendered into `/manual/` on GitHub Pages by NucleusFlow itself).
+- Added CycloneDX 1.5 SBOM generation, SLSA v1.0 build provenance attestations, keyless Sigstore signing, `aarch64-unknown-linux-musl` static release builds, reproducible crate checks, and devcontainer/Dockerfile CI builds.
+
+### Changed
+
+- **Breaking: raised MSRV from Rust 1.89.0 to Rust 1.95.0** across `Cargo.toml`, `build.rs`, `Dockerfile`, `.devcontainer/Dockerfile`, documentation, and RPM spec to align with `parking_lot` `0.13.0` (`edition = "2024"`, `rust-version = "1.95"`).
+- Folded Dependabot updates (#84, #85, #86, #87, #89, #90): upgraded `noyalib` to `0.0.64`, `anyhow` to `1.0.105`, `clap` to `4.6.10`, `env_logger` to `0.11.12`, `toml` to `1.2.3`, and `pin-project-lite` to `0.2.19` (clearing the yanked `0.2.17` warning and dropping four transitive crates), plus updated SHA-pinned GitHub Actions.
+- Promoted `missing_docs` to `deny` in `Cargo.toml`, extracted `src/server.rs` and `src/main_tests.rs` to bring CLI modules within complexity and file-length ceilings, and re-rendered `.github/demo.gif` via `vhs`.
+- Synchronised crate, manual, and distribution packaging versions to `0.0.13`.
+
 ## [0.0.12] - 2026-11-22
 
 ### Changed
@@ -227,7 +245,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial release of NucleusFlow content processing library.
 
-[Unreleased]: https://github.com/sebastienrousseau/nucleusflow/compare/v0.0.11...HEAD
+[Unreleased]: https://github.com/sebastienrousseau/nucleusflow/compare/v0.0.13...HEAD
+[0.0.13]: https://github.com/sebastienrousseau/nucleusflow/compare/v0.0.12...v0.0.13
+[0.0.12]: https://github.com/sebastienrousseau/nucleusflow/compare/v0.0.11...v0.0.12
 [0.0.11]: https://github.com/sebastienrousseau/nucleusflow/compare/v0.0.10...v0.0.11
 [0.0.10]: https://github.com/sebastienrousseau/nucleusflow/compare/v0.0.9...v0.0.10
 [0.0.9]: https://github.com/sebastienrousseau/nucleusflow/compare/v0.0.8...v0.0.9

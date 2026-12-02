@@ -1,6 +1,11 @@
 # SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
 # SPDX-License-Identifier: Apache-2.0 OR MIT
-# GNUmakefile implementing the standard Unix install contract for NucleusFlow.
+#
+# Unix FHS install contract for NucleusFlow. GNU make reads `GNUmakefile`
+# first; developer verification tasks (`make check`, `make lint`, `make fuzz`)
+# are inherited from `Makefile`.
+
+include Makefile
 
 PACKAGE = nucleusflow
 PREFIX ?= /usr/local
@@ -16,55 +21,24 @@ TARGET_BIN = target/release/$(PACKAGE)
 GEN_MAN = target/man/$(PACKAGE).1
 GEN_COMP = target/completions
 
-.PHONY: all build man completions test check clippy fmt lint deny audit doc examples clean install uninstall verify-versions help
+.PHONY: build man completions install uninstall
 
-all: build
-
-build:
+build: ## Build release binary, manual page, and shell completions
 	cargo build --locked --release --bin $(PACKAGE)
-	$(MAKE) -f GNUmakefile man completions
+	$(MAKE) man completions
 
-man:
+man: ## Generate roff manual page (.1) from CLI definition
 	mkdir -p target/man
 	"$(TARGET_BIN)" --manpage > "$(GEN_MAN)"
 
-completions:
+completions: ## Generate bash, zsh, fish, and powershell completions
 	mkdir -p "$(GEN_COMP)"
 	"$(TARGET_BIN)" --completions bash > "$(GEN_COMP)/$(PACKAGE).bash"
 	"$(TARGET_BIN)" --completions zsh > "$(GEN_COMP)/_$(PACKAGE)"
 	"$(TARGET_BIN)" --completions fish > "$(GEN_COMP)/$(PACKAGE).fish"
 	"$(TARGET_BIN)" --completions powershell > "$(GEN_COMP)/_$(PACKAGE).ps1"
 
-test:
-	cargo test --locked --all-features
-
-check:
-	cargo check --locked --all-targets
-
-clippy:
-	cargo clippy --locked --all-targets -- -D warnings
-
-fmt:
-	cargo fmt --all -- --check
-
-lint: clippy
-
-deny:
-	cargo deny check
-
-audit:
-	cargo audit --no-fetch
-
-doc:
-	RUSTDOCFLAGS="--cfg docsrs -D warnings" cargo doc --locked --no-deps --all-features
-
-examples:
-	cargo run --locked --example basic
-
-verify-versions:
-	@python3 scripts/check-docs.py
-
-install: build
+install: build ## Install binary, manual page, and completions under DESTDIR/PREFIX
 	install -d "$(DESTDIR)$(BINDIR)"
 	install -m 755 "$(TARGET_BIN)" "$(DESTDIR)$(BINDIR)/$(PACKAGE)"
 	install -d "$(DESTDIR)$(MANDIR)"
@@ -76,32 +50,9 @@ install: build
 	install -d "$(DESTDIR)$(FISHCOMPDIR)"
 	install -m 644 "$(GEN_COMP)/$(PACKAGE).fish" "$(DESTDIR)$(FISHCOMPDIR)/$(PACKAGE).fish"
 
-uninstall:
+uninstall: ## Remove installed binary, manual page, and completions under DESTDIR/PREFIX
 	rm -f "$(DESTDIR)$(BINDIR)/$(PACKAGE)"
 	rm -f "$(DESTDIR)$(MANDIR)/$(PACKAGE).1"
 	rm -f "$(DESTDIR)$(BASHCOMPDIR)/$(PACKAGE)"
 	rm -f "$(DESTDIR)$(ZSHCOMPDIR)/_$(PACKAGE)"
 	rm -f "$(DESTDIR)$(FISHCOMPDIR)/$(PACKAGE).fish"
-
-clean:
-	cargo clean
-
-help:
-	@echo "Usage: make -f GNUmakefile [target]..."
-	@echo ""
-	@echo "Targets:"
-	@echo "  build            Build release binary, manpage, and completions"
-	@echo "  man              Generate roff manual page into target/man/"
-	@echo "  completions      Generate shell completions into target/completions/"
-	@echo "  test             Run test suite"
-	@echo "  check            Run cargo check --locked"
-	@echo "  clippy           Run clippy with -D warnings"
-	@echo "  fmt              Check code formatting"
-	@echo "  deny             Run cargo deny supply-chain checks"
-	@echo "  audit            Run cargo audit advisory check"
-	@echo "  doc              Build documentation with warnings denied"
-	@echo "  examples         Run basic example"
-	@echo "  verify-versions  Verify version synchronization"
-	@echo "  install          Install binary, manpage, and completions"
-	@echo "  uninstall        Uninstall installed files"
-	@echo "  clean            Clean build artifacts"

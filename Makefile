@@ -9,7 +9,7 @@ PYTHON ?= python3
 
 .PHONY: all check lint fmt clippy complexity deps docs-lint linkcheck test fuzz \
         bench-check powerset docs doc semver sbom reproducible deny audit \
-        examples templates demo install uninstall verify-versions clean help
+        examples templates demo verify-versions clean help
 
 all: check ## Run the full single validation gate
 
@@ -92,12 +92,6 @@ demo: ## Re-render .github/demo.gif from .github/demo.tape with VHS
 
 verify-versions: ## Verify release version and MSRV synchronization
 	@$(PYTHON) scripts/check-docs.py
-
-install: ## Install binary, generated manpage, and completions via GNUmakefile
-	@$(MAKE) -f GNUmakefile install
-
-uninstall: ## Uninstall installed files via GNUmakefile
-	@$(MAKE) -f GNUmakefile uninstall
 
 clean: ## Clean build artifacts
 	@cargo clean

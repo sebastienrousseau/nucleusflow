@@ -9,7 +9,7 @@ authors:
 repository-code: "https://github.com/sebastienrousseau/nucleusflow"
 url: "https://nucleusflow.com"
 license: "Apache-2.0 OR MIT"
-version: 0.0.12
-date-released: "2026-10-30"
+version: 0.0.13
+date-released: "2026-12-02"
 abstract: >-
   A fast, flexible, and secure static site generator and content processing pipeline in Rust.
