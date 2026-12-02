@@ -45,4 +45,4 @@ Removing a dependency always passes; run `python3 scripts/dependency-gate.py --u
 | `tempfile` | dev (`tests/`) | Isolated temporary directories in unit and integration tests | |
 | `thiserror` | library | `std::error::Error` and `Display` implementations on `ProcessingError` | Candidate: manual `Display`/`Error` impls |
 | `toml` | library | TOML configuration file parsing (`ConfigBuilder::with_file`) | |
-| `version_check` | build (`build.rs`) | Compiler version verification against MSRV 1.89.0 | Candidate: parse `RUSTC` `--version` in `build.rs` |
+| `version_check` | build (`build.rs`) | Compiler version verification against MSRV 1.95.0 | Candidate: parse `RUSTC` `--version` in `build.rs` |

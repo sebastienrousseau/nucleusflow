@@ -110,7 +110,7 @@ def unlocked_cargo_errors() -> list[str]:
         rel = path.relative_to(ROOT).as_posix()
         for lineno, line in enumerate(read_text(path).splitlines(), 1):
             stripped = line.lstrip()
-            if stripped.startswith("#"):
+            if stripped.startswith(("#", "@echo", "echo ")):
                 continue
             for call in CARGO_CALL_RE.findall(line):
                 if not LOCKED_RE.search(call):

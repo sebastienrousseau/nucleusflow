@@ -1,6 +1,7 @@
 {
   "actions": [
     "Swatinem/rust-cache",
+    "actions/attest-build-provenance",
     "actions/cache",
     "actions/checkout",
     "actions/configure-pages",
@@ -12,7 +13,8 @@
     "github/codeql-action/upload-sarif",
     "ossf/scorecard-action",
     "rust-lang/crates-io-auth-action",
-    "sebastienrousseau/pipelines/.github/workflows/rust-ci.yml"
+    "sebastienrousseau/pipelines/.github/workflows/rust-ci.yml",
+    "sigstore/cosign-installer"
   ],
   "cargo": [
     "adler2",
@@ -317,7 +319,6 @@
   ],
   "images": [
     "gcr.io/distroless/cc-debian12",
-    "mcr.microsoft.com/devcontainers/rust",
     "rust"
   ],
   "tools": [

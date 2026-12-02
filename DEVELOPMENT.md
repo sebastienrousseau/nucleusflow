@@ -9,7 +9,7 @@ The single entry point for developers and contributors working on NucleusFlow. U
 
 | Tool | Version | Purpose |
 | :--- | :--- | :--- |
-| Rust stable | `1.89.0` or later | MSRV, enforced by `rust-version` in `Cargo.toml`, `build.rs`, and CI |
+| Rust stable | `1.95.0` or later | MSRV, enforced by `rust-version` in `Cargo.toml`, `build.rs`, and CI |
 | Python 3 | `3.11` or later | Standard-library verification scripts in `scripts/` |
 | `clippy` / `rustfmt` | rustup component | Static analysis (`-D warnings`) and formatting (`max_width = 72`) |
 | `cargo-deny` / `cargo-audit` | latest | License, ban, and RustSec advisory checks |

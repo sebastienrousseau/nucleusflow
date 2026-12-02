@@ -133,6 +133,24 @@ def version_errors() -> list[str]:
     return []
 
 
+def msrv_errors() -> list[str]:
+    """Ensure every MSRV carrier agrees with `rust-version` in `Cargo.toml`."""
+    msrv = extract_pattern("Cargo.toml", r'(?m)^rust-version = "([^"]+)"')
+    if not msrv:
+        return ["Cargo.toml: missing rust-version"]
+    short = ".".join(msrv.split(".")[:2])
+    checks = {
+        "build.rs": extract_pattern("build.rs", r'min_version = "([^"]+)"') == short,
+        "Dockerfile": f"FROM rust:{short}-" in read_utf8(ROOT / "Dockerfile"),
+        "README.md": f"MSRV-{msrv}" in read_utf8(ROOT / "README.md"),
+        "DEVELOPMENT.md": f"`{msrv}`" in read_utf8(ROOT / "DEVELOPMENT.md"),
+        "docs/POLICIES.md": f"**{msrv}**" in read_utf8(ROOT / "docs" / "POLICIES.md"),
+        "docs/packaging.md": f"Rust {msrv}" in read_utf8(ROOT / "docs" / "packaging.md"),
+        "pkg/rpm/nucleusflow.spec": f">= {msrv}" in read_utf8(ROOT / "pkg" / "rpm" / "nucleusflow.spec"),
+    }
+    return [f"MSRV mismatch (expected {msrv}) in {name}" for name, ok in checks.items() if not ok]
+
+
 def markdown_files() -> list[Path]:
     """All tracked-style Markdown docs in root, docs/, fuzz/, and .github/."""
     files = sorted(ROOT.glob("*.md")) + sorted((ROOT / "docs").rglob("*.md"))
@@ -204,6 +222,7 @@ def main(argv: list[str] | None = None) -> int:
             readme_errors()
             + template_errors()
             + version_errors()
+            + msrv_errors()
             + reuse_errors()
         )
         for md in markdown_files():

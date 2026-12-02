@@ -7,7 +7,7 @@ URL:            https://nucleusflow.com
 Source0:        https://github.com/sebastienrousseau/%{name}/archive/refs/tags/v%{version}.tar.gz
 
 BuildRequires:  cargo
-BuildRequires:  rust >= 1.89.0
+BuildRequires:  rust >= 1.95.0
 
 %description
 NucleusFlow is a high-performance, memory-safe static site generator and content

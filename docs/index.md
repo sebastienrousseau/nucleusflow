@@ -8,7 +8,7 @@ NucleusFlow is a memory-safe static site generator and modular content processin
 ## Getting Started & Architecture
 
 - [Architecture Guide](ARCHITECTURE.md): Pipeline stages (`Processor`, `Renderer`, `Generator`), concurrency model, and security boundaries.
-- [Engineering Policies](POLICIES.md): MSRV floor (`1.89.0`), `+0.0.1` SemVer discipline, panic-free library API, and soundness rules.
+- [Engineering Policies](POLICIES.md): MSRV floor (`1.95.0`), `+0.0.1` SemVer discipline, panic-free library API, and soundness rules.
 - [Ecosystem Comparison](COMPARISON.md): Architectural matrix comparing NucleusFlow with Zola, Hugo, and Cobalt.
 - [Benchmarks](BENCHMARKS.md): Criterion pipeline measurements and reproduction commands.
 

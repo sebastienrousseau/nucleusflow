@@ -7,7 +7,7 @@ This document defines the binding engineering policies for NucleusFlow covering 
 
 ## 1. Minimum Supported Rust Version (MSRV)
 
-- **Current Floor**: Rust **1.89.0**, declared in `Cargo.toml` (`rust-version = "1.89.0"`), checked in `build.rs`, and verified in CI (`cargo +1.89.0 check --locked --all-features`).
+- **Current Floor**: Rust **1.95.0**, declared in `Cargo.toml` (`rust-version = "1.95.0"`), checked in `build.rs`, and verified in CI (`cargo +1.95.0 check --locked --all-features`). Raised from `1.89.0` in `v0.0.13` to align with `parking_lot` `0.13.0` (`edition = "2024"`, `rust-version = "1.95"`).
 - **When It May Raise**: Only when a security fix, required toolchain capability, or core portfolio alignment requires it, never casually on a patch update.
 - **Version Axis & Record**: Raising MSRV is treated as a breaking change under `0.0.x` and MUST be recorded in `CHANGELOG.md` (with the exact reason) and updated in `Cargo.toml`, `build.rs`, `README.md`, and `.github/workflows/ci.yml` in the same commit.
 

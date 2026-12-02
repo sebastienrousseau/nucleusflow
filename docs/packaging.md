@@ -9,7 +9,7 @@ This document provides instructions for Linux, BSD, macOS, and container package
 
 - **Package Name**: `nucleusflow`
 - **License**: `Apache-2.0 OR MIT` (SPDX standard identifiers)
-- **MSRV**: `Rust 1.89.0`
+- **MSRV**: `Rust 1.95.0`
 - **Upstream Repository**: <https://github.com/sebastienrousseau/nucleusflow>
 - **Release Signing**: Annotated git tags and release assets signed by Sebastien Rousseau (`KEYS.asc`).
 

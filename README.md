@@ -17,7 +17,7 @@
   <a href="https://docs.rs/nucleusflow"><img src="https://img.shields.io/badge/docs.rs-nucleusflow-66c2a5?style=for-the-badge&labelColor=555555&logo=docs.rs" alt="Docs" height="28" /></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/sebastienrousseau/nucleusflow"><img src="https://img.shields.io/ossf-scorecard/github.com/sebastienrousseau/nucleusflow?style=for-the-badge&label=OpenSSF%20Scorecard&logo=openssf" alt="OpenSSF Scorecard" height="28" /></a>
   <a href="#license"><img src="https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue.svg?style=for-the-badge" alt="License: Apache-2.0 OR MIT" height="28" /></a>
-  <a href="https://github.com/sebastienrousseau/nucleusflow/blob/main/docs/POLICIES.md"><img src="https://img.shields.io/badge/MSRV-1.89.0-93450a.svg?style=for-the-badge&logo=rust" alt="MSRV 1.89.0" height="28" /></a>
+  <a href="https://github.com/sebastienrousseau/nucleusflow/blob/main/docs/POLICIES.md"><img src="https://img.shields.io/badge/MSRV-1.95.0-93450a.svg?style=for-the-badge&logo=rust" alt="MSRV 1.95.0" height="28" /></a>
 </p>
 
 <p align="center">
@@ -107,7 +107,7 @@ Packaging recipes are maintained under [`pkg/`](pkg/) (see [`docs/packaging.md`]
 
 | Component | Minimum toolchain | Toolchain policy & CI enforcement |
 | :--- | :---: | :--- |
-| `nucleusflow` (library & CLI) | **Rust 1.89.0** | Pinned via `rust-version` in `Cargo.toml` and `build.rs`; built with `cargo +1.89.0 check --locked` on every push. Raises only as a documented breaking change in `CHANGELOG.md` and [`docs/POLICIES.md`](docs/POLICIES.md). |
+| `nucleusflow` (library & CLI) | **Rust 1.95.0** | Pinned via `rust-version` in `Cargo.toml` and `build.rs`; built with `cargo +1.95.0 check --locked` on every push. Raises only as a documented breaking change in `CHANGELOG.md` and [`docs/POLICIES.md`](docs/POLICIES.md). |
 | Platforms | Linux (`gnu` & `musl`), macOS, Windows | Exercised on every pull request across Ubuntu, macOS, and Windows runners. |
 
 ---
@@ -287,7 +287,7 @@ Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).
 - **Incremental SemVer**: Releases advance strictly by `+0.0.1` (`AGENTS.md` section 3).
 - **Output & Path Stability**: Any change to path sanitisation, frontmatter parsing, CLI flag contracts, or generated HTML output structure is treated as a breaking change even when Rust type signatures do not move.
 - **Deprecation Discipline**: Public trait and configuration deprecations are announced in `CHANGELOG.md` at least one release before removal.
-- **Minimum Toolchain Policy**: MSRV (`1.89.0`) is enforced in CI and raises only with an explicit rationale recorded in [`docs/POLICIES.md`](docs/POLICIES.md) and `CHANGELOG.md`.
+- **Minimum Toolchain Policy**: MSRV (`1.95.0`) is enforced in CI and raises only with an explicit rationale recorded in [`docs/POLICIES.md`](docs/POLICIES.md) and `CHANGELOG.md`.
 
 ---
 

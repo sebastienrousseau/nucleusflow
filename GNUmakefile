@@ -94,7 +94,7 @@ help:
 	@echo "  man              Generate roff manual page into target/man/"
 	@echo "  completions      Generate shell completions into target/completions/"
 	@echo "  test             Run test suite"
-	@echo "  check            Run cargo check"
+	@echo "  check            Run cargo check --locked"
 	@echo "  clippy           Run clippy with -D warnings"
 	@echo "  fmt              Check code formatting"
 	@echo "  deny             Run cargo deny supply-chain checks"
