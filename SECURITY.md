@@ -10,7 +10,7 @@
 
 ## Reporting a Vulnerability
 
-Report security vulnerabilities directly by emailing **sebastian.rousseau@gmail.com** or submitting a report through GitHub Private Vulnerability Reporting at:
+Report security vulnerabilities directly through GitHub private vulnerability reporting:
 <https://github.com/sebastienrousseau/nucleusflow/security/advisories/new>
 
 Do not open a public issue or discussion for security reports.

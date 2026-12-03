@@ -1,7 +1,7 @@
 Source: nucleusflow
 Section: utils
 Priority: optional
-Maintainer: Sebastien Rousseau <sebastian.rousseau@gmail.com>
+Maintainer: Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
 Build-Depends: debhelper-compat (= 13), cargo, rustc
 Standards-Version: 4.6.2
 Homepage: https://nucleusflow.com
