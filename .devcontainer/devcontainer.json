@@ -1,8 +1,7 @@
 {
   "name": "NucleusFlow Development",
-  "image": "mcr.microsoft.com/devcontainers/rust:latest",
-  "features": {
-    "ghcr.io/devcontainers/features/github-cli:1": {}
+  "build": {
+    "dockerfile": "Dockerfile"
   },
   "customizations": {
     "vscode": {
@@ -11,10 +10,9 @@
       },
       "extensions": [
         "rust-lang.rust-analyzer",
-        "tamasfe.even-better-toml",
-        "serayuzgur.crates"
+        "tamasfe.even-better-toml"
       ]
     }
   },
-  "postCreateCommand": "make all"
+  "postCreateCommand": "make check"
 }

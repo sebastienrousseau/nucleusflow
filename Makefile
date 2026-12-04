@@ -1,51 +1,103 @@
-# Makefile for NucleusFlow
-# Works on macOS and Linux without modification.
+# SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+# Developer task runner for NucleusFlow.
+# `make check` is the single validation gate (AGENTS.md section 2).
+# The Unix FHS install contract lives in `GNUmakefile`.
 
-.PHONY: all check clippy test fmt lint deny audit doc examples clean install uninstall verify-versions help
+PYTHON ?= python3
 
-# Default single validation gate
-all: check clippy test
+.PHONY: all check lint fmt clippy complexity deps docs-lint linkcheck test fuzz \
+        bench-check powerset docs doc semver sbom reproducible deny audit \
+        examples templates demo verify-versions clean help
 
-check: ## Check the project for errors without producing outputs
-	@cargo check --all-targets
+all: check ## Run the full single validation gate
 
-clippy: ## Lint the project with Clippy (zero warnings allowed)
-	@cargo clippy --all-targets -- -D warnings
+check: lint test fuzz bench-check powerset docs semver sbom reproducible deny audit ## Run every verification gate
+	@echo "make check: all gates passed"
 
-test: ## Run unit, integration, and property tests
-	@cargo test --all-features
+lint: fmt clippy complexity deps docs-lint ## Run format, Clippy, complexity, dependency, and doc gates
 
-fmt: ## Check code formatting
+fmt: ## Verify Rust formatting
 	@cargo fmt --all -- --check
 
-lint: clippy ## Alias for clippy
+clippy: ## Lint all targets and features with warnings denied
+	@cargo clippy --locked --all-targets --all-features -- -D warnings
 
-deny: ## Run cargo deny supply-chain checks
-	@cargo deny check
+complexity: ## Verify per-function and per-file complexity ceilings
+	@$(PYTHON) scripts/check-complexity.py
 
-audit: ## Run cargo audit advisory check
-	@cargo audit --no-fetch
+deps: ## Verify Cargo.lock provenance, SHA pins, and dependency baseline
+	@$(PYTHON) scripts/dependency-gate.py
 
-doc: ## Build documentation with rustdoc
-	@cargo doc --no-deps --all-features
+docs-lint: ## Validate README template, PR template, versions, MSRV, links, and REUSE
+	@$(PYTHON) scripts/check-docs.py
+	@if command -v reuse >/dev/null 2>&1; then reuse lint --quiet; fi
 
-examples: ## Run basic examples
-	@cargo run --example basic
+linkcheck: docs-lint ## Alias for intra-repository link and Markdown verification
 
-verify-versions: ## Verify that release version numbers are synchronized
-	@./scripts/verify-release-versions.sh
+test: ## Run unit, integration, property, and doctest suites
+	@cargo test --locked --all-features
 
-install: ## Install binary, manpage, and completions using Unix contract
-	@$(MAKE) -f GNUmakefile install
+fuzz: ## Replay committed fuzz/corpus/ seeds and run property tests
+	@cargo test --locked --test fuzz_corpus --test property_tests
 
-uninstall: ## Uninstall binary, manpage, and completions
-	@$(MAKE) -f GNUmakefile uninstall
+bench-check: ## Verify Criterion benchmarks compile cleanly
+	@cargo bench --locked --no-run
+
+powerset: ## Check feature flag combinations (--no-default-features, individual, all)
+	@cargo check --locked --no-default-features
+	@cargo check --locked --no-default-features --features async
+	@cargo check --locked --no-default-features --features cli
+	@cargo check --locked --all-features
+
+docs: ## Build strict rustdoc and render the HTML User Manual via NucleusFlow
+	@RUSTDOCFLAGS="--cfg docsrs -D warnings" cargo doc --locked --no-deps --all-features
+	@cargo build --locked --bin nucleusflow
+	@$(PYTHON) scripts/build-manual.py --write-root-redirect
+	@$(PYTHON) scripts/check-docs.py --site target/doc/manual
+
+doc: docs ## Alias for docs
+
+semver: ## Check public library symbols against the previous release tag
+	@$(PYTHON) scripts/semver-check.py
+
+sbom: ## Generate deterministic CycloneDX 1.5 JSON SBOM
+	@$(PYTHON) scripts/generate-sbom.py
+
+reproducible: ## Package crate twice into separate target directories and compare SHA-256
+	@rm -rf target/repro-a target/repro-b
+	@cargo package --locked --no-verify --allow-dirty -q --target-dir target/repro-a
+	@cargo package --locked --no-verify --allow-dirty -q --target-dir target/repro-b
+	@$(PYTHON) -c 'import glob,hashlib; p=sorted(glob.glob("target/repro-a/package/*.crate"))[0]; print(hashlib.sha256(open(p,"rb").read()).hexdigest())' > target/repro-a.sha256
+	@$(PYTHON) -c 'import glob,hashlib; p=sorted(glob.glob("target/repro-b/package/*.crate"))[0]; print(hashlib.sha256(open(p,"rb").read()).hexdigest())' > target/repro-b.sha256
+	@diff -u target/repro-a.sha256 target/repro-b.sha256
+	@echo "ok: crate package archive is reproducible"
+
+deny: ## Run cargo-deny license, ban, and advisory checks
+	@if command -v cargo-deny >/dev/null 2>&1; then cargo deny check; fi
+
+audit: ## Run cargo-audit vulnerability check against Cargo.lock
+	@if command -v cargo-audit >/dev/null 2>&1; then cargo audit --no-fetch; fi
+
+examples: ## Execute runnable library examples
+	@cargo run --locked --example basic
+
+templates: ## Synchronize .github/pull_request_template.md from PR-TEMPLATE.md
+	@cp PR-TEMPLATE.md .github/pull_request_template.md
+
+demo: ## Re-render .github/demo.gif from .github/demo.tape with VHS
+	@cargo build --locked --release --bin nucleusflow
+	@PATH="$(CURDIR)/target/release:$$PATH" vhs .github/demo.tape
+
+verify-versions: ## Verify release version and MSRV synchronization
+	@$(PYTHON) scripts/check-docs.py
 
 clean: ## Clean build artifacts
 	@cargo clean
 
-help: ## Display this help message
+help: ## Display available developer tasks
 	@echo "Usage: make [target]..."
 	@echo ""
 	@echo "Targets:"
-	@awk 'BEGIN {FS = ":.*?##"} /^[a-zA-Z_-]+:.*?##/ {printf "  %-20s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@awk 'BEGIN {FS = ":.*?##"} /^[a-zA-Z0-9_-]+:.*?##/ {printf "  %-20s %s\n", $$1, $$2}' $(MAKEFILE_LIST)

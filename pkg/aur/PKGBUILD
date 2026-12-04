@@ -1,6 +1,6 @@
-# Maintainer: Sebastien Rousseau <sebastian.rousseau@gmail.com>
+# Maintainer: Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
 pkgname=nucleusflow
-pkgver=0.0.12
+pkgver=0.0.13
 pkgrel=1
 pkgdesc="High-performance, memory-safe static site generator written in Rust"
 arch=('x86_64' 'aarch64')

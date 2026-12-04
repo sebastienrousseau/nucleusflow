@@ -1,45 +1,61 @@
-name: 🧪 Document
+# SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+# Builds rustdoc API documentation and the NucleusFlow-rendered User Manual
+# (`docs/` -> `/manual/`) and deploys to GitHub Pages via official Actions.
+
+name: Document
 
 on:
   push:
     branches:
       - main
-      - feat/nucleusflow
-  pull_request:
-    branches:
-      - feat/nucleusflow
-  release:
-    types: [created]
+  workflow_dispatch:
 
-permissions: read-all
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 jobs:
   build:
-    name: Document
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    name: Build API docs and User Manual
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
-    concurrency:
-      group: ${{ github.workflow }}-${{ github.ref }}
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
       - name: Install Rust nightly
         uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # nightly
         with:
           toolchain: nightly
 
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Cache Cargo build
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: pages
 
-      - name: Generate documentation for all features
+      - name: Build workspace rustdoc with warnings denied
+        env:
+          RUSTDOCFLAGS: "--cfg docsrs -D warnings"
+        run: cargo doc --locked --no-deps --all-features
+
+      - name: Build NucleusFlow CLI and render User Manual into target/doc/manual
         run: |
-          RUSTDOCFLAGS="--cfg docsrs" \
-            cargo doc --no-deps --all-features --workspace
-          # Write index.html with redirect
-          echo '<html><head><meta http-equiv="refresh" content="0; url=/nucleusflow/"></head><body></body></html>' > ./target/doc/index.html
+          cargo build --locked --bin nucleusflow
+          python3 scripts/build-manual.py --write-root-redirect
+          python3 scripts/check-docs.py --site target/doc/manual
+          touch target/doc/.nojekyll
+          echo "doc.nucleusflow.com" > target/doc/CNAME
 
-      # Pages is served from GitHub Actions (build_type: workflow); the
-      # custom domain doc.nucleusflow.com lives in the Pages settings.
       - name: Configure GitHub Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
@@ -52,6 +68,7 @@ jobs:
     name: Deploy to GitHub Pages
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       pages: write
       id-token: write

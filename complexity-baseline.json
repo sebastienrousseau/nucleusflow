@@ -1,0 +1,89 @@
+{
+  "ceilings": {
+    "cognitive": 15.0,
+    "cyclomatic": 10.0,
+    "file_lines": 500,
+    "halstead": 30.0,
+    "sloc": 60.0
+  },
+  "files": {
+    "src/core/config.rs": 1905,
+    "src/generators/html.rs": 1192,
+    "src/processors/markdown.rs": 760,
+    "src/template.rs": 846
+  },
+  "functions": {
+    "src/cli.rs::build": {
+      "cognitive": 0.0,
+      "cyclomatic": 1.0,
+      "halstead": 7.7,
+      "sloc": 68.0
+    },
+    "src/core/config.rs::apply_content_value": {
+      "cognitive": 3.0,
+      "cyclomatic": 15.0,
+      "halstead": 27.7,
+      "sloc": 63.0
+    },
+    "src/core/config.rs::apply_output_value": {
+      "cognitive": 3.0,
+      "cyclomatic": 13.0,
+      "halstead": 22.8,
+      "sloc": 55.0
+    },
+    "src/core/config.rs::apply_template_value": {
+      "cognitive": 3.0,
+      "cyclomatic": 12.0,
+      "halstead": 25.0,
+      "sloc": 51.0
+    },
+    "src/generators/html.rs::HtmlGenerator::inject_metadata": {
+      "cognitive": 15.0,
+      "cyclomatic": 11.0,
+      "halstead": 22.9,
+      "sloc": 65.0
+    },
+    "src/generators/html.rs::HtmlGenerator::is_valid_html": {
+      "cognitive": 80.0,
+      "cyclomatic": 36.0,
+      "halstead": 47.2,
+      "sloc": 135.0
+    },
+    "src/generators/html.rs::HtmlGenerator::validate": {
+      "cognitive": 16.0,
+      "cyclomatic": 15.0,
+      "halstead": 21.4,
+      "sloc": 52.0
+    },
+    "src/processors/markdown.rs::MarkdownProcessor::generate_toc": {
+      "cognitive": 14.0,
+      "cyclomatic": 15.0,
+      "halstead": 19.0,
+      "sloc": 48.0
+    },
+    "src/processors/markdown.rs::MarkdownProcessor::process": {
+      "cognitive": 5.0,
+      "cyclomatic": 11.0,
+      "halstead": 17.2,
+      "sloc": 50.0
+    },
+    "src/processors/markdown.rs::MarkdownProcessor::process_metadata": {
+      "cognitive": 6.0,
+      "cyclomatic": 17.0,
+      "halstead": 29.1,
+      "sloc": 44.0
+    },
+    "src/template.rs::HandlebarsRenderer::load_templates": {
+      "cognitive": 5.0,
+      "cyclomatic": 21.0,
+      "halstead": 32.2,
+      "sloc": 114.0
+    },
+    "src/template.rs::HandlebarsRenderer::validate_context": {
+      "cognitive": 6.0,
+      "cyclomatic": 12.0,
+      "halstead": 22.4,
+      "sloc": 53.0
+    }
+  }
+}

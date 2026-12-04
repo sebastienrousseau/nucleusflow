@@ -5,10 +5,10 @@
 [package]
 # General project metadata
 name = "nucleusflow"                       # The name of the library
-version = "0.0.12"                         # The version of the crate
+version = "0.0.13"                         # The version of the crate
 authors = ["NucleusFlow Contributors"]     # Library contributors
 edition = "2021"                           # Rust edition being used
-rust-version = "1.89.0"                    # Minimum supported Rust version
+rust-version = "1.95.0"                    # Minimum supported Rust version
 license = "MIT OR Apache-2.0"              # Dual licensing strategy
 description = """
 A powerful Rust library for content processing, enabling static site generation, document conversion, and templating.
@@ -100,17 +100,16 @@ parking_lot = "0.13"
 pulldown-cmark = "0.13.5"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
-noyalib = { version = "0.0.62", default-features = false, features = ["std"] }
+noyalib = { version = "0.0.64", default-features = false, features = ["std"] }
 thiserror = "2.0"
 toml = "1.1"
 
 # -----------------------------------------------------------------------------
 # Criterion Benchmark
 # -----------------------------------------------------------------------------
-# [[bench]]
-# Benchmarking configuration for performance testing.
-# name = "content_benchmark"                   # Name of the benchmark
-# harness = false                             # Disable the default benchmark harness (used by Criterion)
+[[bench]]
+name = "content_benchmark"
+harness = false
 
 # -----------------------------------------------------------------------------
 # Documentation Configuration
@@ -129,7 +128,7 @@ targets = ["x86_64-unknown-linux-gnu"]      # Default target platform for the do
 
 ## Warnings
 missing_copy_implementations = "warn"       # Warn if types can implement `Copy` but don’t
-missing_docs = "warn"                       # Warn if public items lack documentation
+missing_docs = "deny"                       # Deny public items lacking documentation
 unstable_features = "warn"                  # Warn on the usage of unstable features
 unused_extern_crates = "warn"               # Warn about unused external crates
 unused_results = "warn"                     # Warn if a result type is unused (e.g., errors ignored)

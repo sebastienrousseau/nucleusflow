@@ -967,6 +967,14 @@ fn apply_env_overrides(
     Ok(())
 }
 
+/// Converts a `TomlValue` override into its raw unescaped string representation.
+fn toml_value_as_str(value: &TomlValue) -> String {
+    match value {
+        TomlValue::String(s) => s.clone(),
+        other => other.to_string(),
+    }
+}
+
 /// Applies configuration overrides safely.
 ///
 /// # Security
@@ -985,33 +993,73 @@ fn apply_overrides(
 ) -> Result<()> {
     for (key, value) in overrides {
         if is_safe_config_key(key) && is_safe_config_value(value) {
-            apply_config_value(config, key, value)?;
+            let raw = toml_value_as_str(value);
+            apply_config_value(config, key, &raw)?;
         }
     }
     Ok(())
 }
 
+fn parse_profile(value_str: &str) -> Profile {
+    match value_str.to_lowercase().as_str() {
+        "development" => Profile::Development,
+        "staging" => Profile::Staging,
+        "production" => Profile::Production,
+        _ => Profile::Custom,
+    }
+}
+
+fn apply_custom_value(
+    custom: &mut HashMap<String, TomlValue>,
+    key: &str,
+    value_str: &str,
+) {
+    if is_safe_config_key(key) {
+        let toml_value = TomlValue::String(value_str.to_string());
+        if is_safe_config_value(&toml_value) {
+            let _ = custom.insert(key.to_string(), toml_value);
+        }
+    }
+}
+
+fn apply_section_value(
+    config: &mut Config,
+    section: &str,
+    sub_key: &str,
+    value_str: &str,
+) -> Result<()> {
+    match section {
+        "content" => {
+            apply_content_value(&mut config.content, sub_key, value_str)
+        }
+        "template" => apply_template_value(
+            &mut config.template,
+            sub_key,
+            value_str,
+        ),
+        "output" => {
+            apply_output_value(&mut config.output, sub_key, value_str)
+        }
+        "custom" => {
+            apply_custom_value(&mut config.custom, sub_key, value_str);
+            Ok(())
+        }
+        _ => Err(ProcessingError::Configuration {
+            details: format!(
+                "Unknown configuration section: {section}"
+            ),
+            path: None,
+            source: None,
+        }),
+    }
+}
+
 /// Applies a single configuration value safely.
-///
-/// # Security
-///
-/// - Validates value types
-/// - Sanitizes paths
-/// - Enforces security constraints
-/// - Maintains profile requirements
-///
-/// # Arguments
-///
-/// * `config` - The configuration to modify
-/// * `key` - The configuration key
-/// * `value` - The value to apply
-fn apply_config_value<T: ToString>(
+fn apply_config_value(
     config: &mut Config,
     key: &str,
-    value: &T,
+    value_str: &str,
 ) -> Result<()> {
-    let value_str = value.to_string().trim_matches('"').to_string();
-
     match key {
         "content_dir" => {
             config.content_dir =
@@ -1025,69 +1073,21 @@ fn apply_config_value<T: ToString>(
             config.template_dir =
                 sanitize_path(&PathBuf::from(value_str));
         }
-        "profile" => {
-            config.profile = match value_str.to_lowercase().as_str() {
-                "development" => Profile::Development,
-                "staging" => Profile::Staging,
-                "production" => Profile::Production,
-                _ => Profile::Custom,
-            };
-        }
+        "profile" => config.profile = parse_profile(value_str),
         _ => {
-            if let Some((section, key)) = key.split_once('.') {
-                match section {
-                    "content" => apply_content_value(
-                        &mut config.content,
-                        key,
-                        &value_str,
-                    )?,
-                    "template" => apply_template_value(
-                        &mut config.template,
-                        key,
-                        &value_str,
-                    )?,
-                    "output" => apply_output_value(
-                        &mut config.output,
-                        key,
-                        &value_str,
-                    )?,
-                    "custom" => {
-                        if is_safe_config_key(key) {
-                            let toml_value =
-                                TomlValue::String(value_str);
-                            if is_safe_config_value(&toml_value) {
-                                _ = config.custom.insert(
-                                    key.to_string(),
-                                    toml_value,
-                                );
-                            }
-                        }
-                    }
-                    _ => {
-                        return Err(ProcessingError::Configuration {
-                            details: format!(
-                                "Unknown configuration section: {}",
-                                section
-                            ),
-                            path: None,
-                            source: None,
-                        });
-                    }
-                }
-            } else {
+            let Some((section, sub_key)) = key.split_once('.') else {
                 return Err(ProcessingError::Configuration {
                     details: format!(
-                        "Unknown configuration key: {}",
-                        key
+                        "Unknown configuration key: {key}"
                     ),
                     path: None,
                     source: None,
                 });
-            }
+            };
+            apply_section_value(config, section, sub_key, value_str)?;
         }
     }
 
-    // If in production mode, ensure security settings are maintained
     if matches!(config.profile, Profile::Production) {
         enforce_production_security(config)?;
     }
@@ -1588,9 +1588,9 @@ mod tests {
         let config_file = test_root.join("config.toml");
         let toml_str = format!(
             r#"
-content_dir = "{}"
-template_dir = "{}"
-output_dir = "{}"
+content_dir = '{}'
+template_dir = '{}'
+output_dir = '{}'
 profile = "staging"
 
 [content]
@@ -1607,7 +1607,7 @@ max_template_size = 2097152
 [output]
 minify = true
 pretty_print = false
-asset_dir = "{}"
+asset_dir = '{}'
 max_output_size = 10485760
 "#,
             content_dir.to_str().unwrap(),
@@ -1749,72 +1749,69 @@ max_output_size = 10485760
     #[test]
     fn test_apply_config_value_errors() {
         let mut cfg = Config::default();
-        assert!(apply_config_value(&mut cfg, "unknown_key", &"val")
+        assert!(
+            apply_config_value(&mut cfg, "unknown_key", "val").is_err()
+        );
+        assert!(apply_config_value(&mut cfg, "unknown.section", "val")
             .is_err());
         assert!(apply_config_value(
             &mut cfg,
-            "unknown.section",
-            &"val"
-        )
-        .is_err());
-        assert!(apply_config_value(
-            &mut cfg,
             "content.validate",
-            &"not_a_bool"
+            "not_a_bool"
         )
         .is_err());
         assert!(apply_config_value(
             &mut cfg,
             "content.sanitize",
-            &"not_a_bool"
+            "not_a_bool"
         )
         .is_err());
         assert!(apply_config_value(
             &mut cfg,
             "content.extract_metadata",
-            &"not_a_bool"
+            "not_a_bool"
         )
         .is_err());
         assert!(apply_config_value(
             &mut cfg,
             "content.max_content_size",
-            &"not_a_num"
+            "not_a_num"
         )
         .is_err());
         assert!(apply_config_value(
             &mut cfg,
             "template.strict_mode",
-            &"not_a_bool"
+            "not_a_bool"
         )
         .is_err());
         assert!(apply_config_value(
             &mut cfg,
             "template.cache_templates",
-            &"not_a_bool"
+            "not_a_bool"
         )
         .is_err());
         assert!(apply_config_value(
             &mut cfg,
             "template.max_template_size",
-            &"not_a_num"
+            "not_a_num"
         )
         .is_err());
         assert!(apply_config_value(
             &mut cfg,
             "output.minify",
-            &"not_a_bool"
+            "not_a_bool"
         )
         .is_err());
         assert!(apply_config_value(
             &mut cfg,
             "output.pretty_print",
-            &"not_a_bool"
+            "not_a_bool"
         )
         .is_err());
         assert!(apply_config_value(
             &mut cfg,
             "output.max_output_size",
-            &"not_a_num"
+            "not_a_num"
         )
         .is_err());
     }
@@ -1859,22 +1856,21 @@ max_output_size = 10485760
         let _ = OutputConfig::default();
 
         let mut cfg = Config::default();
-        apply_config_value(&mut cfg, "profile", &"development")
-            .unwrap();
+        apply_config_value(&mut cfg, "profile", "development").unwrap();
         assert_eq!(cfg.profile, Profile::Development);
-        apply_config_value(&mut cfg, "profile", &"custom").unwrap();
+        apply_config_value(&mut cfg, "profile", "custom").unwrap();
         assert_eq!(cfg.profile, Profile::Custom);
-        apply_config_value(&mut cfg, "profile", &"other").unwrap();
+        apply_config_value(&mut cfg, "profile", "other").unwrap();
         assert_eq!(cfg.profile, Profile::Custom);
 
         // Test output_dir and output.asset_dir overrides
-        apply_config_value(&mut cfg, "output_dir", &"custom_out")
+        apply_config_value(&mut cfg, "output_dir", "custom_out")
             .unwrap();
         assert_eq!(cfg.output_dir, PathBuf::from("custom_out"));
         apply_config_value(
             &mut cfg,
             "output.asset_dir",
-            &"custom_assets",
+            "custom_assets",
         )
         .unwrap();
         assert_eq!(

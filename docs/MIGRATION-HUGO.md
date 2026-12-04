@@ -1,3 +1,6 @@
+<!-- SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau -->
+<!-- SPDX-License-Identifier: Apache-2.0 OR MIT -->
+
 # Migrating from Hugo to NucleusFlow
 
 A practical guide for migrating static websites from Hugo to NucleusFlow.

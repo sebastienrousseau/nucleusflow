@@ -1,6 +1,7 @@
-# Unified CI Pipeline
-# Uses reusable workflows from sebastienrousseau/pipelines
-# Replaces: audit.yml, check.yml, lint.yml, test.yml, coverage.yml
+# SPDX-FileCopyrightText: 2024-2026 Sebastien Rousseau
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+# Unified L3 Continuous Integration pipeline for NucleusFlow.
 
 name: CI
 
@@ -8,7 +9,6 @@ on:
   push:
     branches:
       - main
-      - "feat/**"
   pull_request:
     branches:
       - main
@@ -21,35 +21,201 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  CARGO_TERM_COLOR: always
+
 jobs:
   ci:
     name: Rust CI
     uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@3f9978aba68e59da1bd5a58d12fbaf142679fe5f # main 2026-10-13
     with:
-      rust-version: 'stable'
+      rust-version: "stable"
       run-clippy: true
       run-fmt: true
-      # Runs `cargo audit` against the committed Cargo.lock; the ignore
-      # list is .cargo/audit.toml, which cargo-audit reads itself.
+      # Runs cargo audit against the committed Cargo.lock (.cargo/audit.toml).
       run-audit: true
       run-coverage: true
     secrets: inherit
 
-  # Nightly toolchain tests (optional, continue on error)
-  test-nightly:
-    name: Test (nightly)
+  gates:
+    name: Standards, Docs, Fuzz, SemVer & Powerset
     runs-on: ubuntu-latest
-    continue-on-error: true
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Install Rust nightly
-        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # nightly
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          toolchain: nightly
+          fetch-depth: 0
+          persist-credentials: false
 
-      - name: Cache cargo
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # stable
+        with:
+          toolchain: stable
+          components: clippy, rustfmt
+
+      - name: Cache Cargo build
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
 
-      - name: Run tests
-        run: cargo test --all-features
+      - name: Forbid unsafe_code invariant
+        run: |
+          grep -rq '#!\[forbid(unsafe_code)\]' src/lib.rs src/main.rs
+
+      - name: README template, markdownlint, linkcheck, and install snippets
+        run: python3 scripts/check-docs.py
+
+      - name: Complexity ratchet and dependency baseline
+        run: |
+          python3 scripts/check-complexity.py
+          python3 scripts/dependency-gate.py
+
+      - name: Feature powerset matrix
+        run: make powerset
+
+      - name: Fuzz corpus replay and property tests
+        run: make fuzz
+
+      - name: Doctests (including README snippets) and runnable examples
+        run: |
+          cargo test --locked --doc --all-features
+          cargo run --locked --example basic
+          cargo bench --locked --no-run
+
+      - name: Strict API docs (-D warnings, missing_docs) and rendered manual
+        run: make docs
+
+      - name: Public API breakage check (semver-check)
+        run: python3 scripts/semver-check.py
+
+      - name: CycloneDX SBOM generation
+        run: make sbom
+
+  test-matrix:
+    name: ${{ matrix.label }}
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.experimental == true }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Test (ubuntu-latest, Rust 1.95.0)
+            os: ubuntu-latest
+            toolchain: "1.95.0"
+            experimental: false
+          - label: Test (macos-latest, Rust stable)
+            os: macos-latest
+            toolchain: stable
+            experimental: false
+          - label: Test (windows-latest, Rust stable)
+            os: windows-latest
+            toolchain: stable
+            experimental: false
+          - label: Test (nightly)
+            os: ubuntu-latest
+            toolchain: nightly
+            experimental: true
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust ${{ matrix.toolchain }}
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # toolchain
+        with:
+          toolchain: ${{ matrix.toolchain }}
+
+      - name: Cache Cargo build
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Run test suite on ${{ matrix.os }} (${{ matrix.toolchain }})
+        run: cargo test --locked --all-features
+
+  install-smoke:
+    name: GNUmakefile staged install smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # stable
+        with:
+          toolchain: stable
+
+      - name: Cache Cargo build
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Stage FHS install and verify manpage and completions
+        run: |
+          set -euo pipefail
+          make -f GNUmakefile DESTDIR=/tmp/stage install
+          for f in \
+            bin/nucleusflow \
+            share/man/man1/nucleusflow.1 \
+            share/bash-completion/completions/nucleusflow \
+            share/zsh/site-functions/_nucleusflow \
+            share/fish/vendor_completions.d/nucleusflow.fish; do
+            test -s "/tmp/stage/usr/local/$f" || { echo "missing $f"; exit 1; }
+          done
+          /tmp/stage/usr/local/bin/nucleusflow --version
+          man -l /tmp/stage/usr/local/share/man/man1/nucleusflow.1 | head -5
+          make -f GNUmakefile DESTDIR=/tmp/stage uninstall
+          test -z "$(find /tmp/stage -type f)"
+
+  reproducible:
+    name: Reproducible crate package
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout copy A
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: a
+          persist-credentials: false
+
+      - name: Checkout copy B
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: b
+          persist-credentials: false
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # stable
+        with:
+          toolchain: stable
+
+      - name: Package twice and compare SHA-256 digests
+        run: |
+          set -euo pipefail
+          for d in a b; do
+            (cd "$d" && cargo package --locked --no-verify -q)
+            (cd "$d/target/package" && sha256sum -- *.crate) > "$d.sums"
+          done
+          cat a.sums
+          diff -u a.sums b.sums
+
+  devcontainer:
+    name: Devcontainer & Dockerfile build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build devcontainer and boot to working make
+        run: |
+          docker build -t nucleusflow-devcontainer:ci .devcontainer
+          docker run --rm -v "$PWD:/workspace" -w /workspace nucleusflow-devcontainer:ci \
+            make docs-lint complexity deps sbom
+
+      - name: Build production distroless container image
+        run: |
+          docker build -t nucleusflow:ci .
+          docker run --rm nucleusflow:ci --version

@@ -14,7 +14,7 @@
       {
         packages.default = pkgs.rustPlatform.buildRustPackage {
           pname = "nucleusflow";
-          version = "0.0.12";
+          version = "0.0.13";
 
           src = ./../..;
 
@@ -23,7 +23,10 @@
           };
 
           postInstall = ''
-            make -f GNUmakefile PREFIX=$out install
+            install -Dm644 <($out/bin/nucleusflow --manpage) $out/share/man/man1/nucleusflow.1
+            install -Dm644 <($out/bin/nucleusflow --completions bash) $out/share/bash-completion/completions/nucleusflow
+            install -Dm644 <($out/bin/nucleusflow --completions zsh) $out/share/zsh/site-functions/_nucleusflow
+            install -Dm644 <($out/bin/nucleusflow --completions fish) $out/share/fish/vendor_completions.d/nucleusflow.fish
           '';
 
           meta = with pkgs.lib; {

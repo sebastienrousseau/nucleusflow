@@ -6,7 +6,7 @@
 
 [advisories]
 ignore = [
-    # RUSTSEC-2026-0235 — rkyv: insufficient archive validation can cause
+    # RUSTSEC-2026-0235 - rkyv: insufficient archive validation can cause
     # out-of-bounds reads in archives containing Rc/Arc.
     # Solution is rkyv >= 0.8.17, which is a semver-major bump.
     #
