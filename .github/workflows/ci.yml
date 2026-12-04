@@ -26,7 +26,7 @@ env:
 
 jobs:
   ci:
-    name: Rust CI & Coverage
+    name: Rust CI
     uses: sebastienrousseau/pipelines/.github/workflows/rust-ci.yml@3f9978aba68e59da1bd5a58d12fbaf142679fe5f # main 2026-10-13
     with:
       rust-version: "stable"
@@ -91,7 +91,7 @@ jobs:
         run: make sbom
 
   test-matrix:
-    name: Test (${{ matrix.os }}, Rust ${{ matrix.toolchain }})
+    name: ${{ matrix.label }}
     runs-on: ${{ matrix.os }}
     continue-on-error: ${{ matrix.experimental == true }}
     timeout-minutes: 30
@@ -99,16 +99,20 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
+          - label: Test (ubuntu-latest, Rust 1.95.0)
+            os: ubuntu-latest
             toolchain: "1.95.0"
             experimental: false
-          - os: macos-latest
+          - label: Test (macos-latest, Rust stable)
+            os: macos-latest
             toolchain: stable
             experimental: false
-          - os: windows-latest
+          - label: Test (windows-latest, Rust stable)
+            os: windows-latest
             toolchain: stable
             experimental: false
-          - os: ubuntu-latest
+          - label: Test (nightly)
+            os: ubuntu-latest
             toolchain: nightly
             experimental: true
     steps:
