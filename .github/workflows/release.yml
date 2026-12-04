@@ -38,6 +38,9 @@ jobs:
   guard:
     name: Preflight & Version Guard
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: read
     outputs:
       version: ${{ steps.resolve.outputs.version }}
       published: ${{ steps.resolve.outputs.published }}
@@ -54,15 +57,15 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -1)
-          echo "Cargo.toml version: ${version}"
-
           if [ "${GITHUB_REF_TYPE}" = "tag" ] || [ -n "${{ inputs.tag }}" ]; then
-            git fetch --force origin "refs/tags/${RELEASE_TAG}:refs/tags/${RELEASE_TAG}"
+            git fetch --force origin main:refs/remotes/origin/main "refs/tags/${RELEASE_TAG}:refs/tags/${RELEASE_TAG}"
             python3 scripts/release.py preflight "${RELEASE_TAG}" --remote
+            version="${RELEASE_TAG#v}"
           else
             python3 scripts/check-docs.py
+            version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["package"]["version"])')
           fi
+          echo "Resolved release version: ${version}"
 
           body=$(curl -sfL --retry 3 \
             -A "nucleusflow-release (https://github.com/sebastienrousseau/nucleusflow)" \
@@ -172,9 +175,9 @@ jobs:
           mkdir -p "${name}/man/man1" "${name}/completions" target/package
           cp "target/${TARGET}/release/nucleusflow${ext}" "${name}/"
           cp LICENSE-APACHE LICENSE-MIT README.md "${name}/"
-          cargo run --locked --release --bin nucleusflow -- --manpage > "${name}/man/man1/nucleusflow.1"
+          cargo run --locked --bin nucleusflow -- --manpage > "${name}/man/man1/nucleusflow.1"
           for sh in bash zsh fish powershell; do
-            cargo run --locked --release --bin nucleusflow -- --completions "${sh}" > "${name}/completions/nucleusflow.${sh}"
+            cargo run --locked --bin nucleusflow -- --completions "${sh}" > "${name}/completions/nucleusflow.${sh}"
           done
           archive="target/package/${name}.tar.gz"
           tar -czf "${archive}" "${name}"
@@ -200,6 +203,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
+      pull-requests: read
       id-token: write
       attestations: write
     steps:
@@ -216,34 +220,27 @@ jobs:
           merge-multiple: true
           path: dist
 
-      - name: Generate CycloneDX SBOM and SHA256SUMS
-        run: |
-          set -euo pipefail
-          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct "${RELEASE_TAG}")"
-          export SOURCE_DATE_EPOCH
-          python3 scripts/generate-sbom.py --output dist/nucleusflow.cdx.json
-          (cd dist && sha256sum -- * > ../SHA256SUMS)
-          mv SHA256SUMS dist/SHA256SUMS
-          cat dist/SHA256SUMS
-
       - name: Install Sigstore cosign
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
-      - name: Sign SHA256SUMS and SBOM keylessly with Sigstore
+      - name: Generate CycloneDX SBOM, sign with Sigstore, and write SHA256SUMS
         run: |
-          for f in dist/SHA256SUMS dist/nucleusflow.cdx.json; do
-            cosign sign-blob --yes --bundle "${f}.sigstore.json" "${f}"
-          done
-          (cd dist && sha256sum -- * > ../all.sums)
-          mv all.sums dist/SHA256SUMS
+          set -euo pipefail
+          git fetch --force origin main:refs/remotes/origin/main "refs/tags/${RELEASE_TAG}:refs/tags/${RELEASE_TAG}"
+          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct "${RELEASE_TAG}")"
+          export SOURCE_DATE_EPOCH
+          python3 scripts/generate-sbom.py --git-ref "${RELEASE_TAG}" --output dist/nucleusflow.cdx.json
+          cosign sign-blob --yes --bundle dist/nucleusflow.cdx.json.sigstore.json dist/nucleusflow.cdx.json
+          (cd dist && sha256sum -- *.tar.gz nucleusflow.cdx.json nucleusflow.cdx.json.sigstore.json > ../SHA256SUMS)
+          mv SHA256SUMS dist/SHA256SUMS
           cosign sign-blob --yes --bundle dist/SHA256SUMS.sigstore.json dist/SHA256SUMS
+          cat dist/SHA256SUMS
 
       - name: Compose canonical release notes and publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          git fetch --force origin "refs/tags/${RELEASE_TAG}:refs/tags/${RELEASE_TAG}"
           (cd dist && sha256sum -- *) > sums.txt
           python3 scripts/release.py notes "${RELEASE_TAG}" --sums sums.txt > notes.md
           version="${{ needs.guard.outputs.version }}"

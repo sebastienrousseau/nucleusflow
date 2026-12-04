@@ -6,7 +6,7 @@
 //!
 //! ## Available Processors
 //!
-//! - [`markdown`](crate::processors::markdown): Processes Markdown content with support for frontmatter and extensions
+//! - [`markdown` module](crate::processors::markdown): Processes Markdown content with support for frontmatter and extensions
 //!
 //! ## Usage
 //!
