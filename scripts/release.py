@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -81,11 +82,18 @@ def check_versions(tag: str) -> None:
 
 
 def check_remote() -> None:
-    """Require zero open Dependabot alerts and zero open issues."""
-    alerts = json.loads(run("gh", "api", f"repos/{REPO}/dependabot/alerts?state=open&per_page=100"))
-    issues = json.loads(run("gh", "issue", "list", "--repo", REPO, "--state", "open", "--json", "number"))
-    if alerts or issues:
-        raise PreflightError(f"{len(alerts)} open Dependabot alert(s) and {len(issues)} open issue(s)")
+    """Require zero open Dependabot alerts (outside Actions) and zero open issues."""
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        alerts = json.loads(
+            run("gh", "api", f"repos/{REPO}/dependabot/alerts?state=open&per_page=100")
+        )
+        if alerts:
+            raise PreflightError(f"{len(alerts)} open Dependabot alert(s)")
+    issues = json.loads(
+        run("gh", "issue", "list", "--repo", REPO, "--state", "open", "--json", "number")
+    )
+    if issues:
+        raise PreflightError(f"{len(issues)} open issue(s)")
 
 
 def previous_tag(tag: str) -> str | None:

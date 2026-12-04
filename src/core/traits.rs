@@ -4,12 +4,12 @@
 //!
 //! ## Key Traits
 //!
-//! - [`Processor`](crate::core::traits::Processor): Core trait for content processing implementations
-//! - [`Transform`](crate::core::traits::Transform): Trait for content transformation operations
-//! - [`Generator`](crate::core::traits::Generator): Trait for output generation
-//! - [`Validator`](crate::core::traits::Validator): Trait for content validation
-//! - [`ProcessingContext`](crate::core::traits::ProcessingContext): Trait for converting types into a processing context
-//! - [`Shareable`](crate::core::traits::Shareable): Trait for wrapping types in a shareable, thread-safe container
+//! - [`Processor` trait](crate::core::traits::Processor): Core content processing interface
+//! - [`Transform` trait](crate::core::traits::Transform): Content transformation operations
+//! - [`Generator` trait](crate::core::traits::Generator): Output generation interface
+//! - [`Validator` trait](crate::core::traits::Validator): Content validation interface
+//! - [`ProcessingContext` trait](crate::core::traits::ProcessingContext): Context conversion interface
+//! - [`Shareable` trait](crate::core::traits::Shareable): Thread-safe shared container wrapper
 //!
 //! ## Design Principles
 //!

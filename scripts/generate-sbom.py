@@ -49,10 +49,23 @@ def iso_timestamp() -> str:
     return stamp.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def generate_bom() -> dict:
+def read_toml(rel_path: str, git_ref: str | None) -> dict:
+    """Load `rel_path` as TOML from `git_ref` (if set) or the working tree."""
+    if git_ref:
+        raw = subprocess.check_output(
+            ["git", "-c", f"safe.directory={ROOT}", "show", f"{git_ref}:{rel_path}"],
+            cwd=ROOT,
+            text=True,
+        )
+    else:
+        raw = (ROOT / rel_path).read_text(encoding="utf-8")
+    return tomllib.loads(raw)
+
+
+def generate_bom(git_ref: str | None = None) -> dict:
     """Construct the complete CycloneDX 1.5 BOM dictionary."""
-    manifest = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
-    lock = tomllib.loads((ROOT / "Cargo.lock").read_text(encoding="utf-8"))
+    manifest = read_toml("Cargo.toml", git_ref)
+    lock = read_toml("Cargo.lock", git_ref)
     root_name = manifest["package"]["name"]
     root_ver = manifest["package"]["version"]
     root_lic = manifest["package"].get("license", "Apache-2.0 OR MIT")
@@ -86,9 +99,14 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         default=ROOT / "target" / "sbom" / "nucleusflow.cdx.json",
     )
+    parser.add_argument(
+        "--git-ref",
+        default=None,
+        help="Optional git ref (tag or commit) from which to read Cargo.toml and Cargo.lock",
+    )
     args = parser.parse_args(argv)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    bom = generate_bom()
+    bom = generate_bom(args.git_ref)
     args.output.write_text(
         json.dumps(bom, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )

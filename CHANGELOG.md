@@ -8,6 +8,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.14] - 2026-12-04
+
+### Changed
+
+- Updated the SHA-pinned Debian Bookworm Rust container builder image in `Dockerfile` and `.devcontainer/Dockerfile` to `1.100-slim-bookworm` (#95, #96), and taught `scripts/check-docs.py` to verify that container builder versions meet or exceed `Cargo.toml` `rust-version`.
+- Synchronised crate, manual, and distribution packaging versions to `0.0.14`.
+
+### Fixed
+
+- Removed redundant explicit intra-doc link targets in `src/core/traits.rs` and `src/processors/mod.rs` so strict nightly `rustdoc` (`-D warnings`) succeeds in the GitHub Pages `Document` workflow.
+- Hardened `.github/workflows/release.yml`, `scripts/release.py`, and `scripts/generate-sbom.py`: parse `Cargo.toml` version via `tomllib`, skip Dependabot REST alert queries under `GITHUB_TOKEN` inside GitHub Actions while preserving local maintainer enforcement, support `--git-ref` SBOM generation for tag backfills, and exclude `SHA256SUMS` from self-hashing before Sigstore signing.
+
 ## [0.0.13] - 2026-12-02
 
 ### Added
