@@ -64,7 +64,7 @@
 
 ```toml
 [dependencies]
-nucleusflow = "0.0.13"
+nucleusflow = "0.0.14"
 ```
 
 ### Pre-built binaries
