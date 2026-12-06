@@ -28,7 +28,7 @@ jobs:
       actions: read
       pages: write
       id-token: write
-    uses: sebastienrousseau/pipelines/.github/workflows/docs.yml@main
+    uses: sebastienrousseau/pipelines/.github/workflows/docs.yml@aa942617d8a28731970538e858b1f4447c27a3c1 # main 2026-12-06
     with:
       type: rust
       redirect-crate: nucleusflow
