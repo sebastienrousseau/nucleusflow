@@ -90,7 +90,7 @@ jobs:
     steps:
       - name: Authenticate with crates.io
         id: auth
-        uses: rust-lang/crates-io-auth-action@1c0b74064207b121c656e503307dd9efbf11d4b3 # v1
+        uses: rust-lang/crates-io-auth-action@8bec23ae68d59e9c9944e46ae0f5d31a4bc5cc71 # v1
 
       - name: Confirm OIDC token issuance
         env:
@@ -308,7 +308,7 @@ jobs:
 
       - name: Authenticate with crates.io via OIDC
         id: auth
-        uses: rust-lang/crates-io-auth-action@1c0b74064207b121c656e503307dd9efbf11d4b3 # v1
+        uses: rust-lang/crates-io-auth-action@8bec23ae68d59e9c9944e46ae0f5d31a4bc5cc71 # v1
 
       - name: Publish crate
         run: cargo publish --locked
